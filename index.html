@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visualisasi Proyek Java Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Chosen Palette: Slate Gray & Amber -->
+    <!-- Application Structure Plan: The SPA is structured as a single-page educational walkthrough. It uses a top navigation bar for thematic sections (Structure, Concepts, Case Studies) to guide the user logically from general concepts to specific examples. This non-linear but guided approach is better than a simple text report because it allows users to explore code interactively. Clicking on code snippets reveals contextual explanations, reinforcing learning through active engagement rather than passive reading. This structure was chosen to transform a static code explanation into an explorable learning tool. -->
+    <!-- Visualization & Content Choices:
+    - Project Structure -> Goal: Organize -> Method: Interactive file tree diagram (HTML/CSS) -> Interaction: Click to expand/collapse and view file code -> Justification: Provides a visual map of the project, making package concepts tangible.
+    - Code Explanation -> Goal: Inform/Compare -> Method: Interactive code blocks with side-by-side text -> Interaction: Click on a line of code to update the explanation panel -> Justification: Directly links code to its purpose, enhancing comprehension.
+    - Constructor vs. Method -> Goal: Compare -> Method: Two-column comparison layout (HTML/CSS) -> Interaction: Static display for clarity -> Justification: A clear, side-by-side view is the most effective way to compare two related concepts.
+    - CONFIRMATION: NO SVG/Mermaid used. All visuals are built with HTML and Tailwind CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8fafc; /* slate-50 */
+      }
+      .nav-link {
+        transition: color 0.3s, border-bottom-color 0.3s;
+      }
+      .nav-link.active {
+        color: #f59e0b; /* amber-500 */
+        border-bottom-color: #f59e0b;
+      }
+      .code-line {
+        cursor: pointer;
+        padding: 2px 8px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+      }
+      .code-line:hover {
+        background-color: #e2e8f0; /* slate-200 */
+      }
+      .code-line.selected {
+        background-color: #fcd34d; /* amber-300 */
+        font-weight: 500;
+      }
+      .file-item,
+      .folder-item {
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+      .file-item:hover,
+      .folder-item:hover {
+        background-color: #f1f5f9; /* slate-100 */
+      }
+      .folder-content {
+        display: none;
+      }
+      .folder-item.expanded > .folder-content {
+        display: block;
+      }
+      .folder-item.expanded > div > .folder-icon {
+        transform: rotate(90deg);
+      }
+      .folder-icon {
+        transition: transform 0.2s;
+      }
+    </style>
+  </head>
+  <body class="text-slate-800">
+    <div class="container mx-auto p-4 md:p-8">
+      <header class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-slate-900">
+          Visualisasi Proyek Java Interaktif
+        </h1>
+        <p class="text-lg text-slate-600 mt-2">
+          Memahami Struktur dan Hubungan Antar Kelas dalam Proyek Java
+        </p>
+      </header>
+
+      <nav class="bg-white rounded-lg shadow-md mb-12 sticky top-4 z-10">
+        <ul class="flex justify-center items-center p-2 space-x-2 md:space-x-6">
+          <li>
+            <a
+              href="#struktur"
+              class="nav-link font-medium text-slate-600 border-b-2 border-transparent pb-1 px-2"
+              >Struktur Proyek</a
+            >
+          </li>
+          <li>
+            <a
+              href="#konsep"
+              class="nav-link font-medium text-slate-600 border-b-2 border-transparent pb-1 px-2"
+              >Konsep Kunci</a
+            >
+          </li>
+          <li>
+            <a
+              href="#main-case"
+              class="nav-link font-medium text-slate-600 border-b-2 border-transparent pb-1 px-2"
+              >Studi Kasus: Main.java</a
+            >
+          </li>
+          <li>
+            <a
+              href="#lingkaran-case"
+              class="nav-link font-medium text-slate-600 border-b-2 border-transparent pb-1 px-2"
+              >Studi Kasus: Lingkaran</a
+            >
+          </li>
+          <li>
+            <a
+              href="#constructor-case"
+              class="nav-link font-medium text-slate-600 border-b-2 border-transparent pb-1 px-2"
+              >Konstruktor vs Method</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <main>
+        <section id="struktur" class="mb-16 scroll-mt-24">
+          <h2
+            class="text-3xl font-bold mb-6 text-slate-900 border-l-4 border-amber-500 pl-4"
+          >
+            Struktur Proyek
+          </h2>
+          <div class="bg-white p-6 rounded-lg shadow-lg">
+            <p class="mb-6 text-slate-600">
+              Proyek ini memiliki beberapa file yang tersebar di folder berbeda.
+              Struktur ini menunjukkan bagaimana Java menggunakan **Package**
+              untuk mengorganisir kode. Klik pada folder untuk melihat isinya
+              atau pada file untuk melihat kodenya di bawah.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                <h3 class="font-semibold text-lg mb-4 text-slate-700">
+                  Pohon Direktori Interaktif
+                </h3>
+                <div id="file-tree" class="text-sm font-mono">
+                  <div class="folder-item expanded" data-folder="praktik">
+                    <div class="flex items-center p-1">
+                      <span class="folder-icon mr-2">▶</span> 📁 praktik
+                    </div>
+                    <div class="folder-content pl-4">
+                      <div class="folder-item expanded" data-folder="IT">
+                        <div class="flex items-center p-1">
+                          <span class="folder-icon mr-2">▶</span> 📁 IT
+                        </div>
+                        <div class="folder-content pl-4">
+                          <div class="folder-item expanded" data-folder="PENS">
+                            <div class="flex items-center p-1">
+                              <span class="folder-icon mr-2">▶</span> 📁 PENS
+                            </div>
+                            <div class="folder-content pl-4">
+                              <div class="file-item p-1" data-file="IT_PENS_A">
+                                📄 A.java
+                              </div>
+                            </div>
+                          </div>
+                          <div class="file-item p-1" data-file="IT_A">
+                            📄 A.java
+                          </div>
+                          <div class="file-item p-1" data-file="IT_Lingkaran">
+                            📄 Lingkaran.java
+                          </div>
+                        </div>
+                      </div>
+                      <div class="file-item p-1" data-file="ROOT_A">
+                        📄 A.java
+                      </div>
+                      <div class="file-item p-1" data-file="Main">
+                        📄 Main.java
+                      </div>
+                      <div class="file-item p-1" data-file="MainLingkaran">
+                        📄 MainLingkaran.java
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-slate-800 text-white p-4 rounded-lg shadow-inner">
+                <h3
+                  id="code-viewer-title"
+                  class="font-semibold text-lg mb-4 text-slate-300"
+                >
+                  Tampilan Kode (Pilih file di samping)
+                </h3>
+                <pre><code id="code-viewer" class="text-sm language-java whitespace-pre-wrap"></code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="konsep" class="mb-16 scroll-mt-24">
+          <h2
+            class="text-3xl font-bold mb-6 text-slate-900 border-l-4 border-amber-500 pl-4"
+          >
+            Konsep Kunci
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+              <h3 class="font-bold text-xl mb-3 text-amber-600">📦 Package</h3>
+              <p class="text-slate-600">
+                Dalam Java, package adalah cara untuk mengelompokkan kelas-kelas
+                terkait. Anggap saja seperti folder di komputermu. Ini membantu
+                menghindari konflik nama dan membuat kode lebih terorganisir.
+              </p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+              <h3 class="font-bold text-xl mb-3 text-amber-600">📥 Import</h3>
+              <p class="text-slate-600">
+                Pernyataan `import` digunakan untuk memberi tahu program di mana
+                menemukan kelas yang ingin kita gunakan dari package lain. Ini
+                memungkinkan kita menggunakan nama pendek kelas (misal, `A`)
+                daripada nama lengkapnya (`IT.PENS.A`).
+              </p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+              <h3 class="font-bold text-xl mb-3 text-amber-600">
+                📍 Fully Qualified Name
+              </h3>
+              <p class="text-slate-600">
+                Ini adalah nama lengkap sebuah kelas, termasuk nama package-nya
+                (misal, `IT.A`). Ini digunakan saat ada dua kelas dengan nama
+                yang sama untuk menghindari kebingungan.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="main-case" class="mb-16 scroll-mt-24">
+          <h2
+            class="text-3xl font-bold mb-6 text-slate-900 border-l-4 border-amber-500 pl-4"
+          >
+            Studi Kasus: Main.java
+          </h2>
+          <div class="bg-white p-6 rounded-lg shadow-lg">
+            <p class="mb-6 text-slate-600">
+              Kelas `Main.java` adalah titik awal program. Mari kita lihat
+              bagaimana ia berinteraksi dengan dua kelas `A.java` yang berbeda.
+              **Klik pada baris kode di sebelah kiri** untuk melihat
+              penjelasannya di sebelah kanan.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="bg-slate-800 text-white p-4 rounded-lg shadow-inner">
+                <h3 class="font-semibold text-lg mb-4 text-slate-300">
+                  Kode: Main.java
+                </h3>
+                <pre><code id="main-code" class="text-sm">
+<span class="code-line" data-explanation="main-1">import IT.PENS.A;</span>
+
+public class Main {
+    public static void main ( String[] args){
+       <span class="code-line" data-explanation="main-2">A object1 = new A();</span>
+       <span class="code-line" data-explanation="main-3">object1.info();</span>
+
+       <span class="code-line" data-explanation="main-4">IT.A object2 = new IT.A();</span>
+       <span class="code-line" data-explanation="main-5">object2.info();</span>
+    }
+}
+                            </code></pre>
+              </div>
+              <div
+                id="main-explanation"
+                class="bg-slate-50 p-6 rounded-lg border border-slate-200 flex items-center justify-center"
+              >
+                <p class="text-slate-500 text-center">
+                  Penjelasan akan muncul di sini.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="lingkaran-case" class="mb-16 scroll-mt-24">
+          <h2
+            class="text-3xl font-bold mb-6 text-slate-900 border-l-4 border-amber-500 pl-4"
+          >
+            Studi Kasus: MainLingkaran.java
+          </h2>
+          <div class="bg-white p-6 rounded-lg shadow-lg">
+            <p class="mb-6 text-slate-600">
+              Di sini, `MainLingkaran.java` bertindak sebagai pengendali,
+              sementara `Lingkaran.java` adalah "cetak biru" untuk objek. **Klik
+              pada baris kode di sebelah kiri** untuk melihat penjelasannya.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="bg-slate-800 text-white p-4 rounded-lg shadow-inner">
+                <h3 class="font-semibold text-lg mb-4 text-slate-300">
+                  Kode: MainLingkaran.java
+                </h3>
+                <pre><code id="lingkaran-code" class="text-sm">
+<span class="code-line" data-explanation="lingkaran-1">import IT.Lingkaran;</span>
+
+public class MainLingkaran {
+    public static void main(String[] args) {
+        <span class="code-line" data-explanation="lingkaran-2">Lingkaran obj = new Lingkaran(10);</span>
+
+        <span class="code-line" data-explanation="lingkaran-3">System.out.println(obj);</span>
+    }
+}
+                            </code></pre>
+              </div>
+              <div
+                id="lingkaran-explanation"
+                class="bg-slate-50 p-6 rounded-lg border border-slate-200 flex items-center justify-center"
+              >
+                <p class="text-slate-500 text-center">
+                  Penjelasan akan muncul di sini.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="constructor-case" class="scroll-mt-24">
+          <h2
+            class="text-3xl font-bold mb-6 text-slate-900 border-l-4 border-amber-500 pl-4"
+          >
+            Perbandingan: Konstruktor vs Method
+          </h2>
+          <div class="bg-white p-6 rounded-lg shadow-lg">
+            <p class="mb-6 text-slate-600">
+              Meskipun mirip, konstruktor dan method memiliki tujuan dan aturan
+              yang sangat berbeda. Anggap saja konstruktor adalah mesin pembuat
+              es krim, dan method adalah alat untuk menambah topping.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div class="border-2 border-amber-400 p-6 rounded-lg bg-amber-50">
+                <h3 class="text-2xl font-bold text-amber-800 mb-3">
+                  🍦 Konstruktor
+                </h3>
+                <ul class="space-y-2 list-disc list-inside text-slate-700">
+                  <li>
+                    <b>Tujuan:</b> Membuat objek baru dan mengatur nilai
+                    awalnya.
+                  </li>
+                  <li><b>Nama:</b> Harus sama persis dengan nama kelasnya.</li>
+                  <li>
+                    <b>Aturan:</b> Tidak punya tipe kembalian (return type).
+                  </li>
+                  <li>
+                    <b>Cara Panggil:</b> Otomatis saat menggunakan kata kunci
+                    `new`.
+                  </li>
+                </ul>
+              </div>
+              <div class="border-2 border-slate-400 p-6 rounded-lg bg-slate-50">
+                <h3 class="text-2xl font-bold text-slate-800 mb-3">
+                  🛠️ Method (Fungsi)
+                </h3>
+                <ul class="space-y-2 list-disc list-inside text-slate-700">
+                  <li>
+                    <b>Tujuan:</b> Mendefinisikan tindakan atau perilaku objek.
+                  </li>
+                  <li><b>Nama:</b> Bisa nama apa saja, sesuai tugasnya.</li>
+                  <li>
+                    <b>Aturan:</b> Wajib punya tipe kembalian (bisa `void`).
+                  </li>
+                  <li>
+                    <b>Cara Panggil:</b> Manual melalui objek (`obj.info()`).
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const codeSnippets = {
+          IT_PENS_A: `package IT.PENS;
+
+public class A {
+    public void info (){
+        System.out.println("Hello world from IT.PENS.A");
+    }
+}`,
+          IT_A: `package IT;
+
+public class A { 
+    public void info (){
+        System.out.println("Hello world from IT.A");
+    }
+}`,
+          IT_Lingkaran: `package IT;
+
+public class Lingkaran { 
+   double r;
+
+   public Lingkaran (double r) {
+     this.r = r;
+   }
+   public double hitungLuas() {
+      return Math.PI * this.r * this.r;
+   }
+   public String toString() {
+       return "Jari-jari: " + r + "\\nLuas: " + hitungLuas();
+   }
+}`,
+          ROOT_A: `public class A { 
+    public void info (){
+        System.out.println("This is class A");
+    }
+}`,
+          Main: `import IT.PENS.A;
+
+public class Main {
+    public static void main ( String[] args){
+       A object1 = new A();
+       object1.info();
+
+       IT.A object2 = new IT.A();
+       object2.info();
+    }
+}`,
+          MainLingkaran: `import IT.Lingkaran;
+
+public class MainLingkaran {
+    public static void main(String[] args) {
+        Lingkaran obj = new Lingkaran(10);
+        System.out.println(obj);
+    }
+}`,
+        };
+
+        const explanations = {
+          main: {
+            "main-1":
+              "<h3>📥 Import</h3><p>Baris ini mengimpor kelas `A` dari package `IT.PENS`. Ini memungkinkan kita menggunakan nama pendek `A` di seluruh file ini, yang akan merujuk ke kelas tersebut.</p>",
+            "main-2":
+              "<h3>📦 Membuat Objek 1</h3><p>Sebuah objek bernama `object1` dibuat dari kelas `A`. Karena kita sudah mengimpor `IT.PENS.A`, Java tahu bahwa ini adalah kelas yang dimaksud.</p>",
+            "main-3":
+              "<h3>▶️ Memanggil Method</h3><p>Method `info()` dari `object1` dipanggil. Ini akan menjalankan kode dari `IT.PENS.A` dan mencetak: `Hello world from IT.PENS.A`.</p>",
+            "main-4":
+              "<h3>📍 Menggunakan Nama Lengkap</h3><p>Di sini, kita membuat objek kedua. Untuk menghindari kebingungan dengan kelas `A` yang diimpor, kita menggunakan nama lengkap `IT.A` untuk secara spesifik merujuk ke kelas `A` yang ada di dalam package `IT`.</p>",
+            "main-5":
+              "<h3>▶️ Memanggil Method Lain</h3><p>Method `info()` dari `object2` dipanggil. Ini akan menjalankan kode dari `IT.A` dan mencetak: `Hello world from IT.A`.</p>",
+          },
+          lingkaran: {
+            "lingkaran-1":
+              "<h3>📥 Import</h3><p>Baris ini mengimpor kelas `Lingkaran` dari package `IT`. Tanpa ini, `MainLingkaran` tidak akan bisa menemukan kelas tersebut.</p>",
+            "lingkaran-2":
+              "<h3>🍦 Membuat Objek dengan Konstruktor</h3><p>Sebuah objek `Lingkaran` baru bernama `obj` dibuat. Angka `10` diteruskan ke konstruktor, sehingga objek ini akan memiliki jari-jari awal sebesar 10.</p>",
+            "lingkaran-3":
+              "<h3>📄 Menampilkan Info Objek</h3><p>Saat kita mencoba mencetak objek `obj`, Java secara otomatis memanggil method `toString()` dari kelas `Lingkaran`. Ini akan menampilkan informasi lengkap tentang jari-jari dan luas lingkaran secara rapi.</p>",
+          },
+        };
+
+        function setupInteractiveCode(
+          containerId,
+          explanationContainerId,
+          explanationSet
+        ) {
+          const codeContainer = document.getElementById(containerId);
+          const explanationContainer = document.getElementById(
+            explanationContainerId
+          );
+          const codeLines = codeContainer.querySelectorAll(".code-line");
+
+          codeLines.forEach((line) => {
+            line.addEventListener("click", () => {
+              codeLines.forEach((l) => l.classList.remove("selected"));
+              line.classList.add("selected");
+              const explanationKey = line.dataset.explanation;
+              explanationContainer.innerHTML = explanationSet[explanationKey];
+            });
+          });
+        }
+
+        setupInteractiveCode(
+          "main-code",
+          "main-explanation",
+          explanations.main
+        );
+        setupInteractiveCode(
+          "lingkaran-code",
+          "lingkaran-explanation",
+          explanations.lingkaran
+        );
+
+        const fileItems = document.querySelectorAll(".file-item");
+        const codeViewer = document.getElementById("code-viewer");
+        const codeViewerTitle = document.getElementById("code-viewer-title");
+
+        fileItems.forEach((item) => {
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const fileKey = item.dataset.file;
+            codeViewer.textContent =
+              codeSnippets[fileKey] || "File tidak ditemukan.";
+            codeViewerTitle.textContent = `Kode: ${item.textContent.trim()}`;
+          });
+        });
+
+        const folderItems = document.querySelectorAll(".folder-item");
+        folderItems.forEach((folder) => {
+          folder.addEventListener("click", (e) => {
+            e.stopPropagation();
+            folder.classList.toggle("expanded");
+          });
+        });
+
+        const navLinks = document.querySelectorAll(".nav-link");
+        const sections = document.querySelectorAll("section");
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                navLinks.forEach((link) => {
+                  link.classList.remove("active");
+                  if (
+                    link.getAttribute("href").substring(1) === entry.target.id
+                  ) {
+                    link.classList.add("active");
+                  }
+                });
+              }
+            });
+          },
+          { rootMargin: "-50% 0px -50% 0px" }
+        );
+
+        sections.forEach((section) => observer.observe(section));
+
+        navLinks[0].classList.add("active");
+      });
+    </script>
+  </body>
+</html>
